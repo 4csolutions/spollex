@@ -10,12 +10,20 @@ def validate_subscription_details(doc, method=None):
 	target_dt = "Sales Order" if doc.get("custom_export") else "Sales Invoice"
 	doc.custom_old_doctype = target_dt
 
-	is_new = doc.get("custom_is_new_subscription")
-	if doc.custom_subscription_type in ["AMC", "License"] and not is_new and not doc.get("custom_old_invoice"):
-		label = _("Old Proforma Invoice") if doc.get("custom_export") else _("Old Invoice")
-		frappe.throw(
-			_("{0} is mandatory when Subscription Type is {1}").format(label, doc.custom_subscription_type)
-		)
+	if doc.custom_subscription_type in ["AMC", "License"]:
+		if not doc.get("custom_subscription_items"):
+			frappe.throw(
+				_("Subscription Items table cannot be empty when Subscription Type is {0}").format(
+					doc.custom_subscription_type
+				)
+			)
+
+		is_new = doc.get("custom_is_new_subscription")
+		if not is_new and not doc.get("custom_old_invoice"):
+			label = _("Old Proforma Invoice") if doc.get("custom_export") else _("Old Invoice")
+			frappe.throw(
+				_("{0} is mandatory when Subscription Type is {1}").format(label, doc.custom_subscription_type)
+			)
 
 	_sync_subscription_item_amounts(doc)
 	_validate_subscription_item_dates(doc)
