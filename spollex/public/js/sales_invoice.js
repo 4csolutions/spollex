@@ -45,6 +45,9 @@ frappe.ui.form.on("Subscription Item", {
         let matched_item = (frm.doc.items || []).find(item => item.item_code === row.item_code);
         if (matched_item) {
             frappe.model.set_value(cdt, cdn, "amount", matched_item.amount);
+            if (!row.qty && matched_item.qty) {
+                frappe.model.set_value(cdt, cdn, "qty", matched_item.qty);
+            }
         } else {
             frappe.msgprint(__("Item {0} is not present in the items table.", [row.item_code]));
         }
