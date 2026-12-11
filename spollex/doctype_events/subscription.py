@@ -32,9 +32,11 @@ def validate_subscription_details(doc, method=None):
 def _sync_subscription_item_amounts(doc):
 	item_codes_in_doc = {item.item_code for item in (doc.items or [])}
 	item_amount_map = {}
+	item_qty_map = {}
 	for item in doc.items or []:
 		if item.item_code:
 			item_amount_map[item.item_code] = item_amount_map.get(item.item_code, 0) + (item.amount or 0)
+			item_qty_map[item.item_code] = item_qty_map.get(item.item_code, 0) + (item.qty or 0)
 
 	for row in doc.custom_subscription_items or []:
 		if not row.item_code:
@@ -46,6 +48,8 @@ def _sync_subscription_item_amounts(doc):
 				)
 			)
 		row.amount = item_amount_map.get(row.item_code, 0)
+		if not row.qty:
+			row.qty = item_qty_map.get(row.item_code, 0)
 
 
 def _validate_subscription_item_dates(doc):
